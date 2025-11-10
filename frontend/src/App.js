@@ -23,6 +23,8 @@ function App() {
   const [propertyToBuy, setPropertyToBuy] = useState(null);
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [roomName, setRoomName] = useState('');
+  const [gameMode, setGameMode] = useState('multiplayer');
+  const [isRolling, setIsRolling] = useState(false);
   
   const ws = useRef(null);
 
