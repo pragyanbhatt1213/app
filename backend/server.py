@@ -224,8 +224,30 @@ async def create_room(room_data: RoomCreate):
         "currentTurn": 0,
         "properties": {i: {"id": i, "owner": None, "level": 0} for i in range(36) if CITIES_DATA[i].get("type") != "chest" and CITIES_DATA[i].get("type") != "bank" and CITIES_DATA[i].get("type") != "start"},
         "status": "waiting",
-        "lastAction": None
+        "lastAction": None,
+        "gameMode": room_data.gameMode
     }
+    
+    # Add AI players if mode is vs_ai
+    if room_data.gameMode == "vs_ai":
+        ai_colors = ["#EF4444", "#10B981", "#FBBF24"]
+        for i in range(min(2, room_data.maxPlayers - 1)):
+            ai_player = {
+                "id": f"ai_{i}",
+                "username": f"AI Bot {i+1}",
+                "wallet": 5000,
+                "position": 35,
+                "properties": [],
+                "loans": 0,
+                "isActive": True,
+                "color": ai_colors[i],
+                "is_ai": True
+            }
+            game_states[room_id]["players"].append(ai_player)
+            await db.rooms.update_one(
+                {"id": room_id},
+                {"$push": {"players": ai_player}}
+            )
     
     return new_room
 
