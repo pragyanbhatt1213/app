@@ -425,6 +425,12 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str, player_id: str)
                         "type": "game_started",
                         "data": game_states[room_id]
                     }, room_id)
+                    
+                    # Check if first player is AI
+                    first_player = game_states[room_id]["players"][0]
+                    if first_player.get("is_ai"):
+                        await asyncio.sleep(2)
+                        await handle_ai_turn(room_id, game_states[room_id], manager)
             
             elif action == "roll_dice":
                 if room_id in game_states:
