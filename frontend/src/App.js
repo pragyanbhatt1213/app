@@ -613,7 +613,9 @@ function App() {
                   {p.username[0].toUpperCase()}
                 </div>
                 <div className="player-details">
-                  <span className="player-name-small">{p.username}</span>
+                  <span className="player-name-small">
+                    {p.username} {p.is_ai && '🤖'}
+                  </span>
                   <span className="player-wallet-small">₹{p.wallet}</span>
                 </div>
               </div>
