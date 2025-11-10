@@ -212,6 +212,29 @@ body {
   background: rgba(255, 255, 255, 0.08);
 }
 
+.mode-select {
+  padding: 0.875rem 1.25rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(0, 255, 255, 0.3);
+  border-radius: 10px;
+  color: white;
+  outline: none;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  min-width: 150px;
+}
+
+.mode-select:focus {
+  border-color: #00FFFF;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mode-select option {
+  background: #1a1a1b;
+  color: white;
+}
+
 .create-room-btn,
 .refresh-btn {
   padding: 0.875rem 1.75rem;
