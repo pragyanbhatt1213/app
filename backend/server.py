@@ -289,16 +289,20 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str, player_id: str)
             if action == "join_room":
                 player_data = data.get("player")
                 if room_id in game_states:
-                    # Add player to game state
-                    game_states[room_id]["players"].append(player_data)
+                    # Check if player already exists
+                    existing_player = any(p["id"] == player_data["id"] for p in game_states[room_id]["players"])
                     
-                    # Update room in DB
-                    await db.rooms.update_one(
-                        {"id": room_id},
-                        {"$push": {"players": player_data}}
-                    )
+                    if not existing_player:
+                        # Add player to game state
+                        game_states[room_id]["players"].append(player_data)
+                        
+                        # Update room in DB
+                        await db.rooms.update_one(
+                            {"id": room_id},
+                            {"$push": {"players": player_data}}
+                        )
                     
-                    # Broadcast to all players
+                    # Broadcast updated game state to all players
                     await manager.broadcast_to_room({
                         "type": "player_joined",
                         "data": {
