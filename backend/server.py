@@ -155,10 +155,12 @@ class Player(BaseModel):
     loans: int = 0
     isActive: bool = True
     color: str = "#00FFFF"
+    is_ai: bool = False
 
 class RoomCreate(BaseModel):
     roomName: str
     maxPlayers: int = 6
+    gameMode: str = "multiplayer"
 
 class Room(BaseModel):
     id: str
