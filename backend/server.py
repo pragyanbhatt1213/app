@@ -263,6 +263,106 @@ async def get_room(room_id: str):
         raise HTTPException(status_code=404, detail="Room not found")
     return room
 
+# AI Turn Handler
+async def handle_ai_turn(room_id: str, game_state: Dict, manager: ConnectionManager):
+    """Handle AI player's turn automatically"""
+    try:
+        current_player_idx = game_state["currentTurn"]
+        current_player = game_state["players"][current_player_idx]
+        
+        if not current_player.get("is_ai"):
+            return
+        
+        # AI rolls dice
+        await asyncio.sleep(1.5)
+        dice1 = random.randint(1, 6)
+        dice2 = random.randint(1, 6)
+        total = dice1 + dice2
+        
+        old_position = current_player["position"]
+        new_position = (old_position + total) % 36
+        current_player["position"] = new_position
+        
+        if new_position < old_position:
+            current_player["wallet"] += 500
+        
+        tile = CITIES_DATA[new_position]
+        
+        result = {
+            "dice1": dice1,
+            "dice2": dice2,
+            "total": total,
+            "newPosition": new_position,
+            "tile": tile,
+            "playerId": current_player["id"]
+        }
+        
+        # Handle tile type
+        if tile.get("type") == "chest":
+            weights = [card["weight"] for card in CHEST_CARDS]
+            chest_card = random.choices(CHEST_CARDS, weights=weights)[0]
+            result["chestCard"] = chest_card
+            
+            if chest_card["type"] == "bonus":
+                current_player["wallet"] += chest_card["amount"]
+            elif chest_card["type"] == "penalty":
+                current_player["wallet"] -= chest_card["amount"]
+        
+        elif tile.get("cost"):
+            property_id = tile["id"]
+            property_data = game_state["properties"].get(property_id)
+            
+            if property_data and property_data["owner"]:
+                if property_data["owner"] != current_player["id"]:
+                    rent = tile["baseRent"] * (1 + property_data["level"])
+                    current_player["wallet"] -= rent
+                    
+                    for p in game_state["players"]:
+                        if p["id"] == property_data["owner"]:
+                            p["wallet"] += rent
+                            break
+                    
+                    result["action"] = "rent_paid"
+                    result["rent"] = rent
+            else:
+                # AI decides to buy if it has enough money
+                if current_player["wallet"] >= tile["cost"]:
+                    await asyncio.sleep(1)
+                    current_player["wallet"] -= tile["cost"]
+                    current_player["properties"].append(property_id)
+                    game_state["properties"][property_id]["owner"] = current_player["id"]
+                    result["action"] = "ai_purchased"
+        
+        game_state["lastAction"] = result
+        
+        await manager.broadcast_to_room({
+            "type": "dice_rolled",
+            "data": {
+                "result": result,
+                "gameState": game_state
+            }
+        }, room_id)
+        
+        # AI ends turn after a delay
+        await asyncio.sleep(2)
+        game_state["currentTurn"] = (game_state["currentTurn"] + 1) % len(game_state["players"])
+        
+        await manager.broadcast_to_room({
+            "type": "turn_changed",
+            "data": {
+                "currentTurn": game_state["currentTurn"],
+                "gameState": game_state
+            }
+        }, room_id)
+        
+        # Check if next player is also AI
+        next_player = game_state["players"][game_state["currentTurn"]]
+        if next_player.get("is_ai"):
+            await handle_ai_turn(room_id, game_state, manager)
+            
+    except Exception as e:
+        logger.error(f"AI turn error: {str(e)}")
+
 # WebSocket endpoint
 @app.websocket("/ws/{room_id}/{player_id}")
 async def websocket_endpoint(websocket: WebSocket, room_id: str, player_id: str):
