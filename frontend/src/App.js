@@ -190,6 +190,21 @@ function App() {
   const rollDice = () => {
     if (ws.current && ws.current.readyState === WebSocket.OPEN) {
       setDiceRolling(true);
+      setIsRolling(true);
+      
+      // Show rolling animation for 1.5 seconds
+      let rollInterval = setInterval(() => {
+        setDiceResult({
+          dice1: Math.floor(Math.random() * 6) + 1,
+          dice2: Math.floor(Math.random() * 6) + 1
+        });
+      }, 100);
+      
+      setTimeout(() => {
+        clearInterval(rollInterval);
+        setIsRolling(false);
+      }, 1500);
+      
       ws.current.send(JSON.stringify({ action: 'roll_dice' }));
     }
   };
