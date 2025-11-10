@@ -125,9 +125,11 @@ function App() {
   };
 
   const handleWebSocketMessage = (message) => {
+    console.log('WS Message:', message.type, message.data);
     switch (message.type) {
       case 'game_state':
         setGameState(message.data);
+        console.log('Game state updated:', message.data.players?.length, 'players');
         break;
       
       case 'player_joined':
