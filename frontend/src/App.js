@@ -402,10 +402,15 @@ function App() {
           
           <div className="waiting-info">
             <p>{gameState?.players.length || 0} / {currentRoom?.maxPlayers} players</p>
-            <p className="waiting-hint">Waiting for more players...</p>
+            {gameState?.gameMode !== 'vs_ai' && (
+              <p className="waiting-hint">Waiting for more players...</p>
+            )}
+            {gameState?.gameMode === 'vs_ai' && (
+              <p className="waiting-hint">Ready to play against AI!</p>
+            )}
           </div>
           
-          {gameState?.players.length >= 2 && (
+          {gameState?.players.length >= 1 && (
             <button 
               onClick={startGame} 
               className="start-game-btn"
