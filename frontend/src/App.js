@@ -498,19 +498,35 @@ function App() {
               <rect x="320" y="320" width="160" height="160" fill="#1a1a1b" stroke="#00FFFF" strokeWidth="2" rx="8" />
               
               {/* Dice 1 */}
-              <rect x="340" y="350" width="50" height="50" fill="#ffffff" rx="4" />
+              <rect 
+                x="340" 
+                y="350" 
+                width="50" 
+                height="50" 
+                fill="#ffffff" 
+                rx="4"
+                className={isRolling ? 'dice-rolling' : ''}
+              />
               <text x="365" y="385" textAnchor="middle" fontSize="28" fontWeight="bold" fill="#000">
                 {diceResult.dice1}
               </text>
               
               {/* Dice 2 */}
-              <rect x="410" y="350" width="50" height="50" fill="#ffffff" rx="4" />
+              <rect 
+                x="410" 
+                y="350" 
+                width="50" 
+                height="50" 
+                fill="#ffffff" 
+                rx="4"
+                className={isRolling ? 'dice-rolling' : ''}
+              />
               <text x="435" y="385" textAnchor="middle" fontSize="28" fontWeight="bold" fill="#000">
                 {diceResult.dice2}
               </text>
               
               <text x="400" y="430" textAnchor="middle" fontSize="14" fill="#00FFFF">
-                {diceRolling ? 'Rolling...' : `Total: ${diceResult.dice1 + diceResult.dice2}`}
+                {isRolling ? 'Rolling...' : `Total: ${diceResult.dice1 + diceResult.dice2}`}
               </text>
             </g>
           </svg>
