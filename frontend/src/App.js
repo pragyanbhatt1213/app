@@ -139,6 +139,12 @@ function App() {
         setDiceResult({ dice1: result.dice1, dice2: result.dice2 });
         setDiceRolling(false);
         
+        // Check if this was an AI move
+        const rollingPlayer = newState.players.find(p => p.id === result.playerId);
+        if (rollingPlayer?.is_ai) {
+          toast.info(`${rollingPlayer.username} rolled ${result.dice1} + ${result.dice2}`);
+        }
+        
         if (result.chestCard) {
           setChestCard(result.chestCard);
           setShowChestCard(true);
@@ -148,7 +154,10 @@ function App() {
           setPropertyToBuy(result.tile);
           setShowPropertyModal(true);
         } else if (result.action === 'rent_paid') {
-          toast.info(`Paid ₹${result.rent} rent`);
+          const payerName = rollingPlayer?.username || 'Player';
+          toast.info(`${payerName} paid ₹${result.rent} rent`);
+        } else if (result.action === 'ai_purchased') {
+          toast.success(`${rollingPlayer.username} purchased ${result.tile.name}!`);
         }
         break;
       
