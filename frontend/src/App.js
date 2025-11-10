@@ -76,7 +76,8 @@ function App() {
     try {
       const response = await axios.post(`${API}/room/create`, { 
         roomName: roomName,
-        maxPlayers: 6 
+        maxPlayers: 6,
+        gameMode: gameMode
       });
       joinRoom(response.data);
       toast.success('Room created!');
