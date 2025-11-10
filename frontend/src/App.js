@@ -87,7 +87,15 @@ function App() {
   };
 
   const joinRoom = async (room) => {
-    setCurrentRoom(room);
+    // Fetch fresh room data
+    try {
+      const freshRoom = await axios.get(`${API}/room/${room.id}`);
+      setCurrentRoom(freshRoom.data);
+    } catch (error) {
+      console.error('Error fetching room:', error);
+      setCurrentRoom(room);
+    }
+    
     setScreen('waiting');
     
     // Connect WebSocket
