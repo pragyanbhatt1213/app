@@ -375,7 +375,8 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str, player_id: str)
         manager.room_players[room_id].append(player_id)
     
     try:
-        # Send current game state
+        # Send current game state immediately after connection
+        await asyncio.sleep(0.1)  # Small delay to ensure connection is ready
         if room_id in game_states:
             await manager.send_personal_message({
                 "type": "game_state",
