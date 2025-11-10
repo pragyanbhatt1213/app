@@ -324,6 +324,15 @@ function App() {
                 className="room-input"
                 data-testid="room-name-input"
               />
+              <select 
+                value={gameMode} 
+                onChange={(e) => setGameMode(e.target.value)}
+                className="mode-select"
+                data-testid="game-mode-select"
+              >
+                <option value="multiplayer">Multiplayer</option>
+                <option value="vs_ai">VS AI</option>
+              </select>
               <button 
                 onClick={createRoom} 
                 className="create-room-btn"
