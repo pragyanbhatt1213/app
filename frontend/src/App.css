@@ -400,6 +400,20 @@ body {
 .player-card-name {
   font-weight: 600;
   font-size: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ai-badge {
+  font-size: 0.75rem;
+  background: rgba(0, 255, 255, 0.2);
+  border: 1px solid #00FFFF;
+  padding: 0.15rem 0.5rem;
+  border-radius: 12px;
+  color: #00FFFF;
+  font-weight: 500;
 }
 
 .waiting-info {
