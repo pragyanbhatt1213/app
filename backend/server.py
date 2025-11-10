@@ -469,6 +469,12 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str, player_id: str)
                             "gameState": game_state
                         }
                     }, room_id)
+                    
+                    # Check if next player is AI and trigger AI turn
+                    next_player = game_state["players"][game_state["currentTurn"]]
+                    if next_player.get("is_ai"):
+                        await asyncio.sleep(2)
+                        await handle_ai_turn(room_id, game_state, manager)
             
             elif action == "take_loan":
                 if room_id in game_states:
