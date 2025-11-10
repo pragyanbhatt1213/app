@@ -392,7 +392,10 @@ function App() {
                 <div className="player-avatar" style={{ backgroundColor: p.color }}>
                   {p.username[0].toUpperCase()}
                 </div>
-                <p className="player-card-name">{p.username}</p>
+                <p className="player-card-name">
+                  {p.username}
+                  {p.is_ai && <span className="ai-badge">🤖 AI</span>}
+                </p>
               </div>
             ))}
           </div>
